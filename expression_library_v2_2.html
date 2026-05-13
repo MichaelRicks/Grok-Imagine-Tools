@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expression Library v2.1 — Sliders + Dialogue</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-elevated: #181b22;
+    --bg-card: #1f232c;
+    --bg-hover: #262b35;
+    --bg-input: #14171d;
+    --border: #2a2f3a;
+    --border-strong: #3a4150;
+    --text: #e4e6ea;
+    --text-muted: #9098a8;
+    --text-dim: #6b7283;
+    --accent: #d4a373;
+    --accent-dim: #8a6d4e;
+    --success: #7cb87c;
+    --label-va: #c8aaff;
+    --label-facs: #ffb084;
+    --label-anat: #8ec5e8;
+    --label-perf: #f0c674;
+    --label-sub: #e8a0b8;
+    --label-dialogue: #a8d8c8;
+    --label-lipsync: #a8d8a8;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+    padding: 32px 24px 80px;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 24px; font-weight: 500; margin: 0 0 8px; color: var(--text); }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+  .console {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 28px;
+    position: sticky;
+    top: 16px;
+    z-index: 10;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .console-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .console-row:last-child { margin-bottom: 0; }
+  .control-block label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  select, input[type="text"], textarea {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent-dim);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 44px;
+    line-height: 1.5;
+    font-family: inherit;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239098a8' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .slider-block { display: flex; flex-direction: column; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .slider-head label { margin-bottom: 0; }
+  .slider-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .slider-tag {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    text-transform: lowercase;
+    letter-spacing: 0;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--bg-elevated);
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--bg-elevated);
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+
+  .preview {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 28px;
+  }
+  .preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 16px;
+  }
+  .preview-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 0;
+  }
+  .copy-btn {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--bg);
+    padding: 7px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { filter: brightness(1.1); }
+  .copy-btn.copied { background: var(--success); border-color: var(--success); }
+  .layer {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .layer + .layer { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 10px; }
+  .layer-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    min-width: 90px;
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+  .layer-text { color: var(--text); flex: 1; }
+  .layer-text .mono { font-family: var(--mono); font-size: 12.5px; }
+  .l-va .layer-label { color: var(--label-va); }
+  .l-facs .layer-label { color: var(--label-facs); }
+  .l-anat .layer-label { color: var(--label-anat); }
+  .l-perf .layer-label { color: var(--label-perf); }
+  .l-sub .layer-label { color: var(--label-sub); }
+  .l-dialogue .layer-label { color: var(--label-dialogue); }
+  .l-lipsync .layer-label { color: var(--label-lipsync); }
+  .l-lipsync .layer-text { color: var(--text-muted); font-style: italic; font-size: 12.5px; }
+
+  .notes {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .notes strong { color: var(--text); font-weight: 500; }
+  .notes code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--bg-card);
+    padding: 2px 5px;
+    border-radius: 3px;
+    color: var(--accent);
+  }
+  ::selection { background: var(--accent-dim); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Expression Library v2.1</h1>
+    <p class="subtitle">Interpolated recipes with intensity and asymmetry sliders, plus dialogue preview</p>
+  </header>
+
+  <div class="console">
+    <div class="console-row">
+      <div class="control-block">
+        <label>Emotion family</label>
+        <select id="family"></select>
+      </div>
+      <div class="control-block slider-block">
+        <div class="slider-head">
+          <label>Intensity <span class="slider-tag" id="intensity-tag"></span></label>
+          <span class="slider-value" id="intensity-val">0.50</span>
+        </div>
+        <input type="range" id="intensity" min="0" max="1" step="0.01" value="0.5">
+        <div class="slider-ticks"><span>contained</span><span>surfacing</span><span>breaking</span></div>
+      </div>
+    </div>
+    <div class="console-row">
+      <div class="control-block slider-block">
+        <div class="slider-head">
+          <label>Asymmetry</label>
+          <span class="slider-value" id="asymmetry-val">0.25</span>
+        </div>
+        <input type="range" id="asymmetry" min="0" max="1" step="0.01" value="0.25">
+        <div class="slider-ticks"><span>symmetric</span><span></span><span>acted</span></div>
+      </div>
+      <div class="control-block">
+        <label>Dialogue <span class="slider-tag" id="dialogue-tag">click placeholder to use it</span></label>
+        <textarea id="dialogue" rows="1" placeholder=""></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-head">
+      <h2 class="preview-title">Assembled prompt</h2>
+      <button class="copy-btn" id="copy-btn" type="button">Copy full prompt</button>
+    </div>
+    <div id="layers"></div>
+  </div>
+
+  <div class="notes">
+    <strong>How interpolation works.</strong> Intensity slides between waypoints — <code>0</code> = contained, <code>0.5</code> = surfacing, <code>1</code> = breaking. V/A coordinates lerp linearly between adjacent waypoints. FACS intensity scales with the slider. Performance notes swap at midpoints. Subtext stays constant — the feeling underneath doesn't change, only its containment. Asymmetry above <code>0.3</code> appends a laterality note that Grok handles more reliably than per-AU L/R prefixes.
+  </div>
+</div>
+
+<script>
+const recipes = [
+  {
+    family: "Sadness",
+    subtext: "carrying weight that won't put down",
+    placeholder: "I don't know how to do this without you.",
+    waypoints: [
+      { name: "Melancholy", va: {v: -0.4, a: -0.3}, facsBase: ["AU1","AU4","AU15","AU41"], intensity: "trace", anat: "inner brows subtly raised and drawn together, lip corners barely turned down, upper eyelids slightly heavy, face otherwise composed", perf: "stillness, slow blink rate, breath quiet and even, gaze unfocused on middle distance" },
+      { name: "Grief Contained", va: {v: -0.85, a: 0.6}, facsBase: ["AU1","AU4","AU15","AU17"], intensity: "moderate", anat: "inner brows knitted up and together with vertical furrow, mouth corners drawn down, chin pushed up beneath a tensed lower lip, eyes wet but not spilling", perf: "rigid stillness, breath held in the chest, jaw locked, single tear pooling without falling, micro-tremor in lower lip" },
+      { name: "Grief Breaking", va: {v: -0.95, a: 0.9}, facsBase: ["AU1","AU4","AU6","AU15","AU17","AU25"], intensity: "maximum", anat: "inner brows pulled sharply up and together with deep forehead furrows, eyes squeezed partly shut and streaming, mouth corners pulled hard down, lower lip protruded and trembling, mouth slightly open", perf: "shoulders shaking, breath in catching gasps, tears falling freely, head dropping forward, hand may rise toward face" }
+    ]
+  },
+  {
+    family: "Fear",
+    subtext: "watching for the thing that hasn't arrived yet",
+    placeholder: "Something's wrong. I can feel it.",
+    waypoints: [
+      { name: "Anxiety", va: {v: -0.5, a: 0.6}, facsBase: ["AU1","AU2","AU4","AU5","AU24"], intensity: "slight", anat: "inner brows subtly raised and slightly drawn together, eyes alert with mild upper-lid lift, lips pressed thin, faint vertical tension between brows", perf: "restless micro-movements, shallow upper-chest breathing, eyes scanning, jaw subtly tight" },
+      { name: "Dread", va: {v: -0.75, a: 0.7}, facsBase: ["AU1","AU2","AU4","AU5","AU20","AU24"], intensity: "moderate", anat: "brows raised and pulled together with forehead lines visible, eyes wide and tense with upper lids elevated, lips slightly stretched horizontally, color drained from the face", perf: "stillness with held breath, swallow visible in throat, slow shake of head, gaze fixed on the source, body weight pulled back" },
+      { name: "Terror", va: {v: -0.95, a: 1.0}, facsBase: ["AU1","AU2","AU4","AU5","AU20","AU26"], intensity: "maximum", anat: "brows pulled high and tightly together with deep horizontal forehead furrows, eyes stretched wide showing white above the iris, mouth open and lips pulled sideways into a frozen grimace, face pale", perf: "head slightly recoiled, body frozen mid-motion, breath stopped, hands raised defensively, full-body sympathetic activation" }
+    ]
+  },
+  {
+    family: "Anger",
+    subtext: "the line that cannot be crossed has been crossed",
+    placeholder: "Don't ever say that to me again.",
+    waypoints: [
+      { name: "Sternness", va: {v: -0.3, a: 0.2}, facsBase: ["AU4","AU7","AU24"], intensity: "slight", anat: "brows lowered and slightly drawn together, lids tightened into a steady level gaze, lips pressed firmly together without strain, jaw set", perf: "minimal movement, breathing slow and controlled, posture squared, gaze unwavering and direct" },
+      { name: "Cold Anger", va: {v: -0.7, a: 0.5}, facsBase: ["AU4","AU5","AU7","AU23"], intensity: "moderate", anat: "brows pulled down and together with a vertical crease, upper lids raised but surrounding lids tightened into a hard stare, lips pressed into a thin tense line, nostrils slightly flared", perf: "unnatural stillness, jaw muscles visibly working, breath slow and controlled with effort, slight forward lean, gaze locked" },
+      { name: "Rage", va: {v: -0.9, a: 1.0}, facsBase: ["AU4","AU5","AU7","AU9","AU10","AU23","AU25"], intensity: "maximum", anat: "brows pulled violently down and together with deep vertical furrows, eyes bulging with upper lids high and lids tightened, nostrils flared, lips pulled back to bare clenched teeth, jaw thrust forward, neck and jaw muscles visibly straining", perf: "breath heavy and audible, shoulders heaving, body coiled forward, hands likely clenched, voice raised or roaring" }
+    ]
+  },
+  {
+    family: "Joy",
+    subtext: "the good thing is actually happening",
+    placeholder: "I can't believe this is real.",
+    waypoints: [
+      { name: "Contentment", va: {v: 0.6, a: -0.3}, facsBase: ["AU6","AU12"], intensity: "trace", anat: "lip corners gently turned up with cheeks softly raised, eyes relaxed and warm with faint outer crinkle, brow smooth and untensed", perf: "slow easy breath, soft blink rate, head settled, gaze present and unhurried" },
+      { name: "Felt Joy", va: {v: 0.8, a: 0.5}, facsBase: ["AU6","AU12","AU25"], intensity: "moderate", anat: "corners of the mouth pulled up and outward while cheeks lift, outer eye corners crinkle into crow's feet, upper teeth just visible — a genuine felt smile", perf: "light forward energy, easier breath, slight head movement, eyes engaged with what produced the feeling" },
+      { name: "Elation", va: {v: 0.95, a: 0.9}, facsBase: ["AU6","AU12","AU25","AU26"], intensity: "maximum", anat: "wide open smile with teeth fully visible, cheeks pushed high into pronounced crinkles around the eyes, eyes shining and slightly wet, head tilted back, jaw dropped in laughter", perf: "body loose and bouncing, breath catching with laughter, head thrown back, hands likely raised, full sympathetic release" }
+    ]
+  },
+  {
+    family: "Surprise",
+    subtext: "the world just rearranged itself",
+    placeholder: "Wait — what did you just say?",
+    waypoints: [
+      { name: "Mild Surprise", va: {v: 0, a: 0.5}, facsBase: ["AU1","AU2","AU5"], intensity: "slight", anat: "brows lifted briefly with horizontal forehead lines, upper lids slightly raised, mouth neutral or just parted", perf: "head pulls back a touch, blink, brief breath catch, quick re-orientation" },
+      { name: "Shock", va: {v: -0.4, a: 0.95}, facsBase: ["AU1","AU2","AU5","AU27"], intensity: "maximum", anat: "brows shot up and arched with deep horizontal forehead lines, eyes stretched wide with white visible all around the iris, mouth dropped fully open in a slack vertical oval, face pale", perf: "body frozen, breath caught and held, hand may rise toward mouth, total stillness for a beat before any other response" }
+    ]
+  },
+  {
+    family: "Disgust",
+    subtext: "the body rejecting what it sees",
+    placeholder: "I can't even look at this.",
+    waypoints: [
+      { name: "Distaste", va: {v: -0.4, a: 0.2}, facsBase: ["AU9","AU10","AU15"], intensity: "slight", anat: "subtle nose wrinkle, upper lip slightly raised on one side, mouth corners faintly down, brow neutral", perf: "small head turn away from the source, slight backward lean, gaze averted briefly" },
+      { name: "Disgust", va: {v: -0.7, a: 0.5}, facsBase: ["AU9","AU15","AU16"], intensity: "moderate", anat: "nose wrinkled upward, upper lip drawn up to expose teeth, lower lip pulled down with mouth corners depressed", perf: "head pulls back and away, body weight shifts backward, hand may rise to block view or cover mouth, audible exhale" },
+      { name: "Revulsion", va: {v: -0.9, a: 0.8}, facsBase: ["AU9","AU10","AU15","AU16","AU25"], intensity: "maximum", anat: "deeply wrinkled nose, upper lip pulled hard up to bare teeth, lower lip pulled down and out, tongue may be visible, eyes squinted", perf: "full body recoil, gag reflex visible in throat, hand clamped over mouth, head turned sharply away" }
+    ]
+  },
+  {
+    family: "Contempt",
+    subtext: "judging and finding wanting",
+    placeholder: "You actually thought I'd believe that.",
+    waypoints: [
+      { name: "Disdain", va: {v: -0.5, a: 0.2}, facsBase: ["AU12","AU41","AU2"], intensity: "slight", anat: "one mouth corner subtly tightened upward, lids slightly lowered into a half-lidded gaze, one brow faintly raised, chin slightly elevated", perf: "minimal movement, slow exhale through the nose, gaze cast downward over the subject, head angled slightly back" },
+      { name: "Contempt", va: {v: -0.6, a: 0.4}, facsBase: ["AU12","AU14"], intensity: "moderate", anat: "the corner of the mouth pulled upward and tightened into a unilateral dimpler-smile, the other side of the face neutral, chin raised, eyes steady and cool", perf: "slight head tilt back, slow blink, exhale through the nose, body posture squared and superior" }
+    ]
+  },
+  {
+    family: "Determination",
+    subtext: "the decision is already made",
+    placeholder: "Move. I'm not asking again.",
+    waypoints: [
+      { name: "Resolve", va: {v: 0.1, a: 0.5}, facsBase: ["AU4","AU7","AU24","AU31"], intensity: "slight", anat: "brows lowered with mild focused furrow, eyes locked forward with lid tightening, lips pressed firmly together, jaw subtly set, chin level", perf: "controlled breath in through nose, steady posture, gaze unwavering, small nod possible" },
+      { name: "Fierce Will", va: {v: 0.2, a: 0.85}, facsBase: ["AU4","AU5","AU7","AU24","AU31"], intensity: "maximum", anat: "brows pulled down and together with focused intensity, eyes wide and locked forward, lips pressed hard, jaw clenched with masseter visibly tensed, chin slightly lifted", perf: "breath drawn in and held, body coiled and ready, slight forward lean, hands likely clenched, full activation channeled into focus" }
+    ]
+  },
+  {
+    family: "Suspicion",
+    subtext: "actively building a case against what you're seeing",
+    placeholder: "How did you say you knew him, again?",
+    waypoints: [
+      { name: "Skepticism", va: {v: -0.2, a: 0.4}, facsBase: ["AU2","AU7","AU14"], intensity: "slight", anat: "one eyebrow raised noticeably higher than the other, opposite eye slightly tightened, one mouth corner pulled subtly to the side and tightened, head angled slightly back", perf: "slow blink, head tilt away from subject, deliberate breath, gaze narrowed and assessing" },
+      { name: "Suspicion", va: {v: -0.4, a: 0.6}, facsBase: ["AU4","AU7","AU14","AU24"], intensity: "moderate", anat: "brows lowered and slightly together, lids tightened into a narrowed assessing gaze, mouth corners drawn in tight with dimplers active, lips pressed", perf: "stillness with watchful micro-tracking, breath held in upper chest, body angled away, head subtly cocked" }
+    ]
+  },
+  {
+    family: "Vulnerability",
+    subtext: "letting yourself be seen without defenses",
+    placeholder: "I don't know how to ask for this.",
+    waypoints: [
+      { name: "Yearning", va: {v: -0.1, a: 0.4}, facsBase: ["AU1","AU43","AU12","AU17"], intensity: "slight", anat: "inner brows raised softly, upper lids slightly heavy, faint upturn at mouth corners, lower lip just full, gaze direct and unguarded", perf: "slowed breath, slight forward lean, stillness in the body, eyes searching the other's face" },
+      { name: "Open Vulnerability", va: {v: -0.3, a: 0.5}, facsBase: ["AU1","AU2","AU5","AU17"], intensity: "moderate", anat: "inner brows raised and drawn slightly together, eyes wide and shining, chin tightened with lower lip pushed up, mouth slightly parted", perf: "breath audible and uneven, throat working with swallow, head tilted slightly down, hands likely open or reaching" }
+    ]
+  },
+  {
+    family: "Relief",
+    subtext: "the catastrophe you were certain of did not arrive",
+    placeholder: "Oh thank god. Thank god.",
+    waypoints: [
+      { name: "Quiet Relief", va: {v: 0.5, a: -0.2}, facsBase: ["AU1","AU12","AU43"], intensity: "trace", anat: "inner brows softening from a previous tension, faint smile at mouth corners, eyes closing briefly, jaw releasing", perf: "long exhale, shoulders dropping, head falling forward slightly, body weight settling" },
+      { name: "Overwhelming Relief", va: {v: 0.8, a: 0.7}, facsBase: ["AU1","AU6","AU12","AU25","AU43","AU5"], intensity: "maximum", anat: "inner brows up with eyes alternating between squeezing shut and opening wet, mouth open in a tearful smile, cheeks raised, head tipped back or forward", perf: "laughing and crying simultaneously, breath in gasps, hand pressed to chest or mouth, knees may weaken, body folding" }
+    ]
+  },
+  {
+    family: "Confusion",
+    subtext: "trying to make pieces fit that don't",
+    placeholder: "That doesn't make any sense.",
+    waypoints: [
+      { name: "Puzzlement", va: {v: 0, a: 0.4}, facsBase: ["AU4","AU7"], intensity: "slight", anat: "brows drawn together with slight furrow, lids narrowed in focused gaze, head tilted to one side, mouth neutral or slightly parted", perf: "stillness with concentrated attention, slow blink, breath quiet, eyes tracking back and forth across what's being processed" },
+      { name: "Bewilderment", va: {v: -0.3, a: 0.6}, facsBase: ["AU1","AU2","AU4","AU7"], intensity: "moderate", anat: "one brow higher than the other, both inner brows lifted, eyes narrowed but searching, mouth slightly open, head tilted and pulled back", perf: "slight head shake, hand may rise toward face, breath catch, eyes darting between sources of information" }
+    ]
+  }
+];
+
+const familySelect = document.getElementById('family');
+const intensitySlider = document.getElementById('intensity');
+const intensityVal = document.getElementById('intensity-val');
+const intensityTag = document.getElementById('intensity-tag');
+const asymmetrySlider = document.getElementById('asymmetry');
+const asymmetryVal = document.getElementById('asymmetry-val');
+const dialogueField = document.getElementById('dialogue');
+const layersEl = document.getElementById('layers');
+const copyBtn = document.getElementById('copy-btn');
+
+recipes.forEach((r, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = r.family;
+  familySelect.appendChild(opt);
+});
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function getWaypointPair(recipe, intensity) {
+  const wps = recipe.waypoints;
+  if (wps.length === 2) {
+    return { a: wps[0], b: wps[1], localT: intensity };
+  }
+  if (intensity <= 0.5) {
+    return { a: wps[0], b: wps[1], localT: intensity * 2 };
+  } else {
+    return { a: wps[1], b: wps[2], localT: (intensity - 0.5) * 2 };
+  }
+}
+
+function buildFACS(facsBase, intensityWord) {
+  return facsBase.join(" + ") + " at " + intensityWord + " intensity";
+}
+
+function pickIntensityWord(intensity) {
+  if (intensity < 0.15) return "trace";
+  if (intensity < 0.4) return "slight";
+  if (intensity < 0.65) return "moderate";
+  if (intensity < 0.85) return "pronounced";
+  return "maximum";
+}
+
+function getCurrentLabel(recipe, intensity) {
+  const wps = recipe.waypoints;
+  if (wps.length === 2) {
+    if (intensity < 0.33) return wps[0].name;
+    if (intensity > 0.67) return wps[1].name;
+    return `${wps[0].name} → ${wps[1].name}`;
+  }
+  if (intensity < 0.2) return wps[0].name;
+  if (intensity < 0.4) return `${wps[0].name} → ${wps[1].name}`;
+  if (intensity < 0.6) return wps[1].name;
+  if (intensity < 0.8) return `${wps[1].name} → ${wps[2].name}`;
+  return wps[2].name;
+}
+
+function buildAsymmetryNote(asymmetry) {
+  if (asymmetry < 0.3) return null;
+  if (asymmetry < 0.55) return "with slight left-right asymmetry across the brow or mouth";
+  if (asymmetry < 0.8) return "with visible facial asymmetry — one side more active than the other across brow, eye, and mouth";
+  return "with strong facial asymmetry, the expression noticeably stronger on one side, lending an off-balance acted quality";
+}
+
+function render() {
+  const recipe = recipes[parseInt(familySelect.value)];
+  const intensity = parseFloat(intensitySlider.value);
+  const asymmetry = parseFloat(asymmetrySlider.value);
+  const dialogue = dialogueField.value.trim();
+
+  intensityVal.textContent = intensity.toFixed(2);
+  asymmetryVal.textContent = asymmetry.toFixed(2);
+  intensityTag.textContent = getCurrentLabel(recipe, intensity);
+
+  if (!dialogueField.value && document.activeElement !== dialogueField) {
+    dialogueField.placeholder = recipe.placeholder;
+  }
+
+  const { a, b, localT } = getWaypointPair(recipe, intensity);
+  const v = lerp(a.va.v, b.va.v, localT);
+  const arousal = lerp(a.va.a, b.va.a, localT);
+
+  const useWaypoint = localT < 0.5 ? a : b;
+  const intensityWord = pickIntensityWord(intensity);
+  const facsLine = buildFACS(useWaypoint.facsBase, intensityWord);
+  const anatLine = useWaypoint.anat;
+  const perfLine = useWaypoint.perf;
+
+  const asymNote = buildAsymmetryNote(asymmetry);
+  const anatFinal = asymNote ? `${anatLine}, ${asymNote}` : anatLine;
+
+  const vaLine = `valence ${v.toFixed(2)}, arousal ${arousal.toFixed(2)}`;
+
+  const layers = [
+    { cls: 'l-va', label: 'V/A', text: vaLine },
+    { cls: 'l-facs', label: 'FACS', text: facsLine, mono: true },
+    { cls: 'l-anat', label: 'Anatomical', text: anatFinal },
+    { cls: 'l-perf', label: 'Performance', text: perfLine },
+    { cls: 'l-sub', label: 'Subtext', text: recipe.subtext }
+  ];
+
+  if (dialogue) {
+    layers.push({ cls: 'l-dialogue', label: 'Dialogue', text: `"${dialogue}"` });
+    layers.push({ cls: 'l-lipsync', label: 'Lip sync', text: 'Be sure to get dialogue and lip sync perfectly aligned.' });
+  }
+
+  layersEl.innerHTML = layers.map(l => `
+    <div class="layer ${l.cls}">
+      <div class="layer-label">${l.label}</div>
+      <div class="layer-text">${l.mono ? `<span class="mono">${l.text}</span>` : l.text}</div>
+    </div>
+  `).join('');
+}
+
+function buildCopyText() {
+  const recipe = recipes[parseInt(familySelect.value)];
+  const intensity = parseFloat(intensitySlider.value);
+  const asymmetry = parseFloat(asymmetrySlider.value);
+  const dialogue = dialogueField.value.trim();
+  const { a, b, localT } = getWaypointPair(recipe, intensity);
+  const v = lerp(a.va.v, b.va.v, localT);
+  const arousal = lerp(a.va.a, b.va.a, localT);
+  const useWaypoint = localT < 0.5 ? a : b;
+  const intensityWord = pickIntensityWord(intensity);
+  const facsLine = buildFACS(useWaypoint.facsBase, intensityWord);
+  const anatLine = useWaypoint.anat;
+  const asymNote = buildAsymmetryNote(asymmetry);
+  const anatFinal = asymNote ? `${anatLine}, ${asymNote}` : anatLine;
+
+  let out = `Expression: ${recipe.family} — ${getCurrentLabel(recipe, intensity)} (intensity ${intensity.toFixed(2)})
+Valence/Arousal: valence ${v.toFixed(2)}, arousal ${arousal.toFixed(2)}
+FACS: ${facsLine}
+Anatomical: ${anatFinal}
+Performance: ${useWaypoint.perf}
+Subtext: ${recipe.subtext}`;
+
+  if (dialogue) {
+    out += `\nDialogue: "${dialogue}"\nBe sure to get dialogue and lip sync perfectly aligned.`;
+  }
+  return out;
+}
+
+[familySelect, intensitySlider, asymmetrySlider, dialogueField].forEach(el => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+// Click-to-fill: clicking the empty dialogue field promotes the placeholder to actual text
+dialogueField.addEventListener('click', () => {
+  if (dialogueField.value === '') {
+    const recipe = recipes[parseInt(familySelect.value)];
+    dialogueField.value = recipe.placeholder;
+    dialogueField.select();
+    render();
+    updateDialogueTag();
+  }
+});
+
+// Track whether the current dialogue value came from auto-fill so we know it's safe to replace
+let dialogueIsAutoFilled = false;
+
+// When user switches emotion family:
+// - if field is empty → auto-fill with new family's suggestion
+// - if field contains a previous auto-fill → replace with new family's suggestion
+// - if field contains user-typed content → preserve it
+familySelect.addEventListener('change', () => {
+  const recipe = recipes[parseInt(familySelect.value)];
+  if (dialogueField.value === '' || dialogueIsAutoFilled) {
+    dialogueField.value = recipe.placeholder;
+    dialogueIsAutoFilled = true;
+    render();
+    updateDialogueTag();
+  }
+});
+
+// Any manual edit by the user means the content is no longer auto-filled
+dialogueField.addEventListener('input', () => {
+  dialogueIsAutoFilled = false;
+});
+
+// Update the hint text to reflect state
+function updateDialogueTag() {
+  const tag = document.getElementById('dialogue-tag');
+  if (dialogueField.value.trim()) {
+    tag.textContent = 'auto-appends lip sync directive';
+  } else {
+    tag.textContent = 'click placeholder to use it';
+  }
+}
+dialogueField.addEventListener('input', updateDialogueTag);
+familySelect.addEventListener('change', updateDialogueTag);
+
+copyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText(buildCopyText()).then(() => {
+    copyBtn.textContent = 'Copied';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = 'Copy full prompt';
+      copyBtn.classList.remove('copied');
+    }, 1400);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
