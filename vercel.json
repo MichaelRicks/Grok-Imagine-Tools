@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/performance_studio_v3.1.html" }
+  ]
+}
